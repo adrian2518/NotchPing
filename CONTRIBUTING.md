@@ -48,6 +48,13 @@ To avoid that, create a self-signed code signing certificate once:
 `scripts/bundle.sh` uses it automatically. Local builds are "NotchPing Dev" (`io.github.adrian2518.notchping.dev`),
 a separate app from the released one, so both can be installed at the same time (ADR 0009). To use another identity: `NOTCHPING_SIGN_IDENTITY="…" ./scripts/bundle.sh`.
 
+## Pull requests
+
+`main` is protected: every change goes through a pull request, and CI (build, tests, `bundle.sh`, format
+lint) must pass before it can be merged. PRs are squash-merged, so the PR title becomes the commit message:
+write it as one. Keep PRs focused; behavior changes that rely on macOS internals cite the measurement or ADR
+they depend on (see the PR template).
+
 ## Releases
 
 1. Update `CHANGELOG.md`.
@@ -56,8 +63,9 @@ a separate app from the released one, so both can be installed at the same time 
    `NotchPing-<version>.dmg` (`scripts/make-dmg.sh`) and the `notch` CLI, and creates a **draft** release.
 4. Review the draft on GitHub and publish it.
 
-Releases are signed with the "NotchPing Release" self-signed certificate stored in the repository secrets
-`NOTCHPING_CERT_P12` and `NOTCHPING_CERT_PASSWORD` (created once with `scripts/create-release-certificate.sh`).
+Releases are signed with the "NotchPing Release" self-signed certificate stored in the secrets
+`NOTCHPING_CERT_P12` and `NOTCHPING_CERT_PASSWORD` of the `release` environment, which only `v*` tags can use
+(created once with `scripts/create-release-certificate.sh`). Only maintainers can create `v*` tags.
 The same certificate on every release keeps users' permissions across updates; a new one makes them grant the
 permissions again. Without the secrets the workflow falls back to ad-hoc signing. Notarization (no Gatekeeper
 warning) needs an Apple Developer ID and is not set up.
