@@ -27,10 +27,19 @@ Requires macOS 14 or later. Works on any Mac; on screens without a notch it draw
 
 ## Install
 
-There are no signed releases yet. Build it from source (Xcode or the Command Line Tools with Swift 6):
+1. Download **NotchPing-x.y.z.dmg** from [Releases](../../releases/latest), open it and drag NotchPing to Applications.
+2. Open NotchPing. NotchPing is not notarized by Apple (that needs a paid developer account), so macOS blocks
+   the first launch: go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+3. Grant the permissions below.
+
+Releases are signed with the same certificate, so updates keep the permissions.
+
+### Build from source
+
+With Xcode or the Command Line Tools (Swift 6):
 
 ```sh
-git clone <this repo> NotchPing && cd NotchPing
+git clone https://github.com/adrian2518/NotchPing.git && cd NotchPing
 ./scripts/bundle.sh            # builds build/NotchPing.app and build/notch
 open build/NotchPing.app
 ```

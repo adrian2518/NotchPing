@@ -27,10 +27,19 @@ Requiere macOS 14 o posterior. Funciona en cualquier Mac; en pantallas sin notch
 
 ## Instalación
 
-Todavía no hay versiones firmadas. Se compila desde el código (Xcode o las Command Line Tools con Swift 6):
+1. Bajá **NotchPing-x.y.z.dmg** desde [Releases](../../releases/latest), abrilo y arrastrá NotchPing a Aplicaciones.
+2. Abrí NotchPing. No está notarizada por Apple (eso requiere una cuenta paga de desarrollador), así que macOS
+   bloquea el primer arranque: andá a **Ajustes del Sistema → Privacidad y seguridad**, bajá y tocá **Abrir igual**.
+3. Dale los permisos de abajo.
+
+Las versiones se firman con el mismo certificado, así que al actualizar no se pierden los permisos.
+
+### Compilar desde el código
+
+Con Xcode o las Command Line Tools (Swift 6):
 
 ```sh
-git clone <este repo> NotchPing && cd NotchPing
+git clone https://github.com/adrian2518/NotchPing.git && cd NotchPing
 ./scripts/bundle.sh            # arma build/NotchPing.app y build/notch
 open build/NotchPing.app
 ```

@@ -47,6 +47,20 @@ To avoid that, create a self-signed code signing certificate once:
 
 `scripts/bundle.sh` uses it automatically. To use another identity: `NOTCHPING_SIGN_IDENTITY="…" ./scripts/bundle.sh`.
 
+## Releases
+
+1. Update `CHANGELOG.md`.
+2. Tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
+3. The `Release` workflow tests, builds the app with the version from the tag, packs
+   `NotchPing-<version>.dmg` (`scripts/make-dmg.sh`) and the `notch` CLI, and creates a **draft** release.
+4. Review the draft on GitHub and publish it.
+
+Releases are signed with the "NotchPing Release" self-signed certificate stored in the repository secrets
+`NOTCHPING_CERT_P12` and `NOTCHPING_CERT_PASSWORD` (created once with `scripts/create-release-certificate.sh`).
+The same certificate on every release keeps users' permissions across updates; a new one makes them grant the
+permissions again. Without the secrets the workflow falls back to ad-hoc signing. Notarization (no Gatekeeper
+warning) needs an Apple Developer ID and is not set up.
+
 ## Project layout
 
 ```
@@ -62,7 +76,7 @@ Sources/
   notch/                the CLI
 Tests/NotchPingCoreTests/
 Resources/              AppIcon.icns, Localizable.xcstrings
-scripts/                bundle.sh, make-icon.sh
+scripts/                bundle.sh, make-dmg.sh, make-icon.sh, release certificate scripts
 ```
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the pieces fit, and [docs/adr](docs/adr/README.md)

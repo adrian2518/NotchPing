@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 — 2026-12-26
 
 First public version.
 
@@ -11,3 +11,4 @@ First public version.
 - Local HTTP API and `notch` CLI, protected by a token.
 - Optional on-disk history (50 items, 3 days, mode 0600).
 - English and Spanish.
+- Signed DMG on GitHub Releases.

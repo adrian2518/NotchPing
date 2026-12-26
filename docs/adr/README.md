@@ -12,6 +12,7 @@ Most of them come from measuring how macOS Notification Center behaves.
 | [0005](0005-local-http-server-with-token.md) | Local HTTP server on loopback, with a bearer token | Accepted |
 | [0006](0006-swiftpm-without-xcode-project.md) | Build with SwiftPM only, no Xcode project | Accepted |
 | [0007](0007-lab-tools-only-in-debug-builds.md) | Development tools only in debug builds | Accepted |
+| [0008](0008-self-signed-release-certificate.md) | Sign releases with a self-signed certificate kept in CI secrets | Accepted |
 
 ## Writing a new ADR
 

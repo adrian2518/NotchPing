@@ -1,0 +1,60 @@
+name: Release
+
+# Push a version tag to build a signed DMG and create a draft GitHub release:
+#   git tag v0.1.0 && git push origin v0.1.0
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version from tag
+        run: |
+          echo "NOTCHPING_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          echo "NOTCHPING_BUILD=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: swift test
+
+      - name: Import signing certificate
+        env:
+          NOTCHPING_CERT_P12: ${{ secrets.NOTCHPING_CERT_P12 }}
+          NOTCHPING_CERT_PASSWORD: ${{ secrets.NOTCHPING_CERT_PASSWORD }}
+        run: |
+          if [ -z "$NOTCHPING_CERT_P12" ]; then
+            echo "::warning::No signing certificate: the release is signed ad-hoc and permissions reset on every update."
+            exit 0
+          fi
+          echo "KEYCHAIN=$(./scripts/ci-import-certificate.sh)" >> "$GITHUB_ENV"
+          echo "NOTCHPING_SIGN_IDENTITY=${{ vars.NOTCHPING_SIGN_IDENTITY || 'NotchPing Release' }}" >> "$GITHUB_ENV"
+
+      - name: Build app
+        run: ./scripts/bundle.sh
+
+      - name: Build DMG and CLI archive
+        run: |
+          ./scripts/make-dmg.sh
+          if [ -n "${NOTCHPING_SIGN_IDENTITY:-}" ]; then codesign --force --sign "$NOTCHPING_SIGN_IDENTITY" build/notch; fi
+          (cd build && zip -q "notch-cli-${NOTCHPING_VERSION}.zip" notch && shasum -a 256 "notch-cli-${NOTCHPING_VERSION}.zip" > "notch-cli-${NOTCHPING_VERSION}.zip.sha256")
+          codesign --verify --strict build/NotchPing.app
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes \
+            --title "NotchPing ${NOTCHPING_VERSION}" \
+            --notes-file .github/release-notes.md \
+            "build/NotchPing-${NOTCHPING_VERSION}.dmg" "build/NotchPing-${NOTCHPING_VERSION}.dmg.sha256" \
+            "build/notch-cli-${NOTCHPING_VERSION}.zip" "build/notch-cli-${NOTCHPING_VERSION}.zip.sha256"
+
+      - name: Clean up keychain
+        if: always()
+        run: if [ -n "${KEYCHAIN:-}" ]; then security delete-keychain "$KEYCHAIN"; fi
