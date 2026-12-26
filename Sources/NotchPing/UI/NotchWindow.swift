@@ -36,6 +36,9 @@ final class NotchWindowController {
     private var hoverTimer: Timer?
     private var screenObserver: NSObjectProtocol?
     private var replyObserver: AnyCancellable?
+    private var keyboardObserver: AnyCancellable?
+    /// The app that was active before a reply made NotchPing active; it gets the keyboard back afterwards.
+    private var appBeforeReply: NSRunningApplication?
 
     private static let windowSize = CGSize(width: 640, height: 380)
 
@@ -71,12 +74,32 @@ final class NotchWindowController {
                 } else if self.panel.allowsKey {
                     self.panel.allowsKey = false
                     self.panel.resignKey()
+                    self.appBeforeReply?.activate()
+                    self.appBeforeReply = nil
                 }
             }
+        }
+        keyboardObserver = model.$keyboardRequest.dropFirst().sink { [weak self] _ in
+            DispatchQueue.main.async { self?.takeKeyboardFromNativeField() }
         }
     }
 
     var contentView: NSView? { panel.contentView }
+
+    /// The native reply field takes the keyboard when it opens, and a non-activating panel calling `makeKey()`
+    /// does not get it back (measured on macOS 27.3, ADR 0010). Activating NotchPing does; the app that was
+    /// active is activated again when the reply ends.
+    private func takeKeyboardFromNativeField() {
+        guard model.replyingID != nil else { return }
+        if let front = NSWorkspace.shared.frontmostApplication, front != .current { appBeforeReply = front }
+        NSApp.activate()
+        panel.allowsKey = true
+        panel.makeKey()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            let pid = AXElement.focusedApplicationPID()
+            self?.model.eventLog.note("reply keyboard → \(pid == getpid() ? "notch" : pid.map(String.init) ?? "?")")
+        }
+    }
 
     func show() {
         reposition()

@@ -14,6 +14,7 @@ Most of them come from measuring how macOS Notification Center behaves.
 | [0007](0007-lab-tools-only-in-debug-builds.md) | Development tools only in debug builds | Accepted |
 | [0008](0008-self-signed-release-certificate.md) | Sign releases with a self-signed certificate kept in CI secrets | Accepted |
 | [0009](0009-separate-bundle-ids-for-release-and-dev.md) | Separate bundle identifiers for releases and development builds | Accepted |
+| [0010](0010-open-the-reply-field-only-on-demand.md) | Open the native reply field only when the user presses Reply | Accepted |
 
 ## Writing a new ADR
 

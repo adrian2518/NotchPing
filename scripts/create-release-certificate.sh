@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Creates a self-signed code signing certificate for releases and stores it as GitHub Actions secrets.
+# Creates a self-signed code signing certificate for releases and stores it as GitHub Actions secrets
+# of the `release` environment (create it first, limited to `v*` tags: see CONTRIBUTING.md).
 #
 # Every release signed with the same certificate keeps the same code identity, so macOS keeps the
 # Accessibility and Full Disk Access permissions across updates. It does NOT replace notarization: users still
@@ -46,8 +47,8 @@ openssl pkcs12 -export -inkey "$WORK/key.pem" -in "$WORK/cert.pem" -name "$NAME"
 printf '%s' "$PASSWORD" > "$OUT/release.p12.password"
 cp "$WORK/cert.pem" "$OUT/release-cert.pem"
 
-base64 -i "$OUT/release.p12" | gh secret set NOTCHPING_CERT_P12 --repo "$REPO"
-gh secret set NOTCHPING_CERT_PASSWORD --repo "$REPO" < "$OUT/release.p12.password"
+base64 -i "$OUT/release.p12" | gh secret set NOTCHPING_CERT_P12 --repo "$REPO" --env release
+gh secret set NOTCHPING_CERT_PASSWORD --repo "$REPO" --env release < "$OUT/release.p12.password"
 gh variable set NOTCHPING_SIGN_IDENTITY --repo "$REPO" --body "$NAME"
 
 echo "Certificate \"$NAME\" created (SHA-1 $(openssl x509 -in "$OUT/release-cert.pem" -noout -fingerprint -sha1 | cut -d= -f2))."

@@ -51,6 +51,8 @@ enum ReplyError: Error, Equatable, Sendable {
 protocol NativeActionPerforming: AnyObject, Sendable {
     /// Presses one of the banner's buttons. Returns whether it worked.
     func perform(bannerID: String, label: String) async -> Bool
+    /// Opens the banner's reply field, which keeps the banner alive while the user types. Returns whether it opened.
+    func prepareReply(bannerID: String) async -> Bool
     /// Types `text` in the banner's reply field and sends it.
     func reply(bannerID: String, text: String) async throws(ReplyError)
     /// The notch no longer needs the banner: close it.

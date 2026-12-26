@@ -12,8 +12,10 @@ permissions:
 jobs:
   release:
     runs-on: macos-15
+    # the signing certificate lives in this environment, which only accepts v* tags
+    environment: release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Version from tag
         run: |
