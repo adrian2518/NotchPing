@@ -1,6 +1,6 @@
 # 0003. Keep banners with buttons alive for at most 20 s
 
-- Status: Accepted
+- Status: Accepted; amended by [0010](0010-open-the-reply-field-only-on-demand.md) (the field is no longer opened on arrival)
 - Date: 2026-12-26
 
 ## Context

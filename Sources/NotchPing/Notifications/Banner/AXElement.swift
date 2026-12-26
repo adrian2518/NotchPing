@@ -16,6 +16,18 @@ struct AXElement: @unchecked Sendable {
         return AXElement(app)
     }
 
+    /// Pid of the app that receives the keyboard, as Accessibility reports it (for diagnostics).
+    static func focusedApplicationPID() -> pid_t? {
+        let system = AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(system, 0.2)
+        guard let app = AXElement(system).attribute(kAXFocusedApplicationAttribute),
+            CFGetTypeID(app) == AXUIElementGetTypeID()
+        else { return nil }
+        var pid: pid_t = 0
+        // swiftlint:disable:next force_cast
+        return AXUIElementGetPid(app as! AXUIElement, &pid) == .success ? pid : nil
+    }
+
     // MARK: Attributes
 
     func attribute(_ name: String) -> CFTypeRef? {

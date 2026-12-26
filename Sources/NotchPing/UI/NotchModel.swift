@@ -47,6 +47,8 @@ final class NotchModel: ObservableObject {
     enum ReplyStatus: Equatable { case idle, sending, failed(String) }
     /// Notification being replied to from the notch (the text field is open).
     @Published var replyingID: UUID?
+    /// Bumped when the native reply field is open: the notch window must take the keyboard back from it.
+    @Published var keyboardRequest = 0
     @Published var replyText = ""
     @Published var replyStatus: ReplyStatus = .idle
     /// Operations on the native banners behind the items (set by the app).
@@ -247,6 +249,18 @@ final class NotchModel: ObservableObject {
         peekTask?.cancel()
         state = .expanded
         for i in items.indices { items[i].read = true }
+
+        // opening the native field keeps the banner alive while the user types, but it takes the keyboard
+        guard let b = items.first(where: { $0.id == id })?.bannerID, let actions = nativeActions else { return }
+        Task {
+            let opened = await actions.prepareReply(bannerID: b)
+            guard replyingID == id else { return }
+            if opened {
+                keyboardRequest += 1
+            } else {
+                replyStatus = .failed(String(localized: "Could not open the reply field"))
+            }
+        }
     }
 
     func cancelReply() {
@@ -332,7 +346,12 @@ final class NotchModel: ObservableObject {
             suppressExpand = false
             hoverTask = Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(350))
-                guard !Task.isCancelled, let self, !self.hovering, self.state == .expanded, self.replyingID == nil else { return }
+                guard !Task.isCancelled, let self, !self.hovering, self.state == .expanded else { return }
+                // an open reply keeps the notch open only while it holds text the user would lose
+                if self.replyingID != nil {
+                    guard self.replyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+                    self.cancelReply()
+                }
                 self.state = .idle
                 self.revealed.removeAll()
             }

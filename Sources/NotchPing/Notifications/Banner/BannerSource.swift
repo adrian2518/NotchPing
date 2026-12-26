@@ -344,7 +344,8 @@ final class BannerSource: NotificationSource, NativeActionPerforming, @unchecked
             log.note("\(id.prefix(6)) new, held (reply=\(canReply), buttons=\(buttons.count))")
             // show it first; opening the reply field (waits up to ~1 s) runs apart
             continuation.yield(.notification(text.payload, banner: BannerInfo(id: id, actions: buttons, canReply: canReply)))
-            if canReply { ioQueue.async { _ = ReplySender.openField(in: banner) } }
+            // The reply field is opened only when the user presses Reply in the notch (`prepareReply`): open,
+            // it would keep the banner alive (ADR 0003) but take the keyboard from the app in use (ADR 0010).
             return
         }
 
@@ -416,6 +417,17 @@ final class BannerSource: NotificationSource, NativeActionPerforming, @unchecked
                     let action = banner.customActions.first(where: { $0.label == label })
                 else { return done.resume(returning: false) }
                 done.resume(returning: banner.perform(action.raw).countsAsSuccess)
+            }
+        }
+    }
+
+    func prepareReply(bannerID: String) async -> Bool {
+        await withCheckedContinuation { done in
+            ioQueue.async { [self] in
+                guard let banner = findBanner(id: bannerID) else { return done.resume(returning: false) }
+                let opened = ReplySender.openField(in: banner) != nil
+                log.note("\(bannerID.prefix(6)) reply field \(opened ? "open" : "did not open")")
+                done.resume(returning: opened)
             }
         }
     }
