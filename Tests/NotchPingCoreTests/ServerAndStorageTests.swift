@@ -84,3 +84,34 @@ import Testing
         #expect(store.load().isEmpty)
     }
 }
+
+@Suite struct PreferencesMigrationTests {
+    func suite() -> UserDefaults {
+        let name = "notchping-tests-\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: name)!
+        d.removePersistentDomain(forName: name)
+        return d
+    }
+
+    @Test func copiesLegacyPreferencesOnce() {
+        let old = suite(), new = suite()
+        old.set("privacy", forKey: "manualMode")
+        old.set(["com.example": "muteAlways"], forKey: "rules")
+        let first = PreferencesMigration.migrate(from: old, to: new, keys: ["manualMode", "rules", "saveHistory"])
+        #expect(Set(first) == ["manualMode", "rules"])
+        #expect(new.string(forKey: "manualMode") == "privacy")
+        old.set("paused", forKey: "manualMode")
+        let second = PreferencesMigration.migrate(from: old, to: new, keys: ["manualMode"])
+        #expect(second.isEmpty)
+        #expect(new.string(forKey: "manualMode") == "privacy")
+    }
+
+    @Test func neverOverwritesExistingPreferences() {
+        let old = suite(), new = suite()
+        old.set("privacy", forKey: "manualMode")
+        new.set("silent", forKey: "manualMode")
+        let copied = PreferencesMigration.migrate(from: old, to: new, keys: ["manualMode"])
+        #expect(copied.isEmpty)
+        #expect(new.string(forKey: "manualMode") == "silent")
+    }
+}

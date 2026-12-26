@@ -31,8 +31,20 @@ final class SettingsControls: ObservableObject {
             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             return nil
         } catch {
-            return error.localizedDescription
+            return Self.explain(error as NSError)
         }
+    }
+
+    /// Turns ServiceManagement errors into something actionable.
+    static func explain(_ error: NSError) -> String {
+        // EPERM: another copy of NotchPing (other signature, e.g. a local build) owns the login item
+        if error.domain == NSPOSIXErrorDomain && error.code == Int(EPERM) {
+            return String(
+                localized:
+                    "Another copy of NotchPing is already set to open at login. Turn it off in that copy, or remove it in System Settings → General → Login Items, then try again."
+            )
+        }
+        return error.localizedDescription
     }
 
     func requestAccessibility() { Permissions.requestAccessibility() }

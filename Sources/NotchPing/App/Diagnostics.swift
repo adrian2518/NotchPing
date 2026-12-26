@@ -1,8 +1,9 @@
 import Foundation
+import NotchPingCore
 import os
 
 extension Logger {
-    private static let subsystem = Bundle.main.bundleIdentifier ?? "local.notchping.app"
+    private static let subsystem = AppIdentity.current
     static let banners = Logger(subsystem: subsystem, category: "banners")
     static let database = Logger(subsystem: subsystem, category: "database")
     static let server = Logger(subsystem: subsystem, category: "server")

@@ -20,7 +20,7 @@ final class SystemNotificationSource: NotificationSource, @unchecked Sendable {
     private var primed = false
     private var status: SourceStatus = .starting
 
-    private let ownBundleID = Bundle.main.bundleIdentifier ?? "local.notchping.app"
+    private let ownIdentifiers = AppIdentity.all.union([AppIdentity.current])
     private let path = NSHomeDirectory() + "/Library/Group Containers/group.com.apple.usernoted/db2/db"
 
     init() {
@@ -101,7 +101,7 @@ final class SystemNotificationSource: NotificationSource, @unchecked Sendable {
             guard let b = sqlite3_column_blob(st, 2) else { continue }
             let blob = Data(bytes: b, count: Int(sqlite3_column_bytes(st, 2)))
             let identifier = sqlite3_column_text(st, 3).map { String(cString: $0) }
-            if let payload = Self.decode(blob, fallbackBundleID: identifier), payload.bundleId != ownBundleID {
+            if let payload = Self.decode(blob, fallbackBundleID: identifier), !ownIdentifiers.contains(payload.bundleId ?? "") {
                 fresh.append(payload)
             }
         }

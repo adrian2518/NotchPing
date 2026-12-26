@@ -145,6 +145,16 @@
         }
       }
     },
+    "Another copy of NotchPing is already set to open at login. Turn it off in that copy, or remove it in System Settings → General → Login Items, then try again.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra copia de NotchPing ya está configurada para abrir al iniciar sesión. Desactivala en esa copia, o quitala en Ajustes del Sistema → General → Elementos de inicio, y probá de nuevo."
+          }
+        }
+      }
+    },
     "App": {
       "shouldTranslate": false
     },

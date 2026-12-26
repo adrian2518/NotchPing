@@ -45,7 +45,8 @@ To avoid that, create a self-signed code signing certificate once:
 1. Open **Keychain Access → Certificate Assistant → Create a Certificate…**
 2. Name: `NotchPing Local`, Identity Type: Self-Signed Root, Certificate Type: **Code Signing**.
 
-`scripts/bundle.sh` uses it automatically. To use another identity: `NOTCHPING_SIGN_IDENTITY="…" ./scripts/bundle.sh`.
+`scripts/bundle.sh` uses it automatically. Local builds are "NotchPing Dev" (`io.github.adrian2518.notchping.dev`),
+a separate app from the released one, so both can be installed at the same time (ADR 0009). To use another identity: `NOTCHPING_SIGN_IDENTITY="…" ./scripts/bundle.sh`.
 
 ## Releases
 
@@ -116,7 +117,7 @@ The README images are rendered with made-up content (never real notifications):
 
 - `notch --status` prints what the sources are doing: detection timings, held banners, recent decisions
   (never notification text).
-- Logs go to the unified log: `log stream --predicate 'subsystem == "local.notchping.app"' --level debug`.
+- Logs go to the unified log: `log stream --predicate 'subsystem BEGINSWITH "io.github.adrian2518.notchping"' --level debug`.
 
 ## Style
 

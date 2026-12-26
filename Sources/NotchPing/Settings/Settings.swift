@@ -1,5 +1,6 @@
 import Foundation
 import NotchPingCore
+import os
 
 extension NotchMode {
     var label: String {
@@ -54,8 +55,19 @@ final class Settings: ObservableObject {
         didSet { defaults.set(knownApps, forKey: "knownApps") }
     }
 
+    /// Every persisted key, for the migration from the legacy bundle identifier.
+    static let persistedKeys = [
+        "manualMode", "callMode", "autoDetectCalls", "hideNativeBanners", "saveHistory", "showAppIcons",
+        "keepAppIcons", "showMenuBarIcon", "showInDock", "rules", "knownApps",
+    ]
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        if defaults == .standard {
+            let copied = PreferencesMigration.migrate(
+                from: UserDefaults(suiteName: AppIdentity.legacy), to: defaults, keys: Self.persistedKeys)
+            if !copied.isEmpty { Logger.app.info("migrated \(copied.count) preferences from \(AppIdentity.legacy, privacy: .public)") }
+        }
         manualMode = NotchMode(rawValue: defaults.string(forKey: "manualMode") ?? "") ?? .normal
         callMode = NotchMode(rawValue: defaults.string(forKey: "callMode") ?? "") ?? .silent
         autoDetectCalls = defaults.object(forKey: "autoDetectCalls") as? Bool ?? true

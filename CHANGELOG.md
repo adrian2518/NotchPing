@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 — 2026-12-26
+
+- New bundle identifier `io.github.adrian2518.notchping`; local builds are "NotchPing Dev" with their own
+  identifier, so both can be installed side by side. Preferences from 0.1.0 are migrated on first launch;
+  Accessibility and Full Disk Access must be granted again once.
+- "Open at login" explains what to do when another copy of NotchPing already owns the login item, instead of
+  "Operation not permitted".
+
 ## 0.1.0 — 2026-12-26
 
 First public version.

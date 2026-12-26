@@ -19,6 +19,7 @@ jobs:
         run: |
           echo "NOTCHPING_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
           echo "NOTCHPING_BUILD=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          echo "NOTCHPING_BUNDLE_ID=io.github.adrian2518.notchping" >> "$GITHUB_ENV"
 
       - name: Test
         run: swift test

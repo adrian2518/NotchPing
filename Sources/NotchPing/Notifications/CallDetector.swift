@@ -1,6 +1,7 @@
 import AppKit
 import CoreAudio
 import CoreMediaIO
+import NotchPingCore
 
 /// Detects whether you are on a call: some app is capturing the microphone (or the camera).
 /// It is what lights the orange/green dot in macOS. Needs no permissions.
@@ -16,7 +17,7 @@ final class CallDetector {
     /// Processes that use the mic but are not a call.
     private static let ignored: Set<String> = [
         "com.apple.corespeechd", "com.apple.CoreSpeech", "com.apple.assistant_service", "com.apple.siri",
-        "com.apple.VoiceMemos", "com.apple.speech.recognition", "local.notchping.app",
+        "com.apple.VoiceMemos", "com.apple.speech.recognition",
     ]
 
     func start() {
@@ -28,7 +29,7 @@ final class CallDetector {
     }
 
     private func poll() {
-        let apps = Self.micApps().filter { !Self.ignored.contains($0) }
+        let apps = Self.micApps().filter { !Self.ignored.contains($0) && !AppIdentity.all.contains($0) }
         let camera = Self.cameraRunning()
         let names = apps.map { AppInfo.familyName(for: $0) }
 

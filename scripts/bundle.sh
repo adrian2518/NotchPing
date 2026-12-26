@@ -5,9 +5,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="${NOTCHPING_VERSION:-0.1.0}"
+VERSION="${NOTCHPING_VERSION:-0.1.1}"
 BUILD="${NOTCHPING_BUILD:-1}"
-BUNDLE_ID="${NOTCHPING_BUNDLE_ID:-local.notchping.app}"
+# local builds are "dev" builds with their own identity, so they never clash with an installed release (ADR 0009)
+BUNDLE_ID="${NOTCHPING_BUNDLE_ID:-io.github.adrian2518.notchping.dev}"
+case "$BUNDLE_ID" in *.dev) DISPLAY_NAME="NotchPing Dev" ;; *) DISPLAY_NAME="NotchPing" ;; esac
 
 swift build -c release --product NotchPing
 swift build -c release --product notch
@@ -30,7 +32,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key><string>NotchPing</string>
-    <key>CFBundleDisplayName</key><string>NotchPing</string>
+    <key>CFBundleDisplayName</key><string>${DISPLAY_NAME}</string>
     <key>CFBundleIdentifier</key><string>${BUNDLE_ID}</string>
     <key>CFBundleExecutable</key><string>NotchPing</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>

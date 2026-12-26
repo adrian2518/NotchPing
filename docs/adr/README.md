@@ -13,6 +13,7 @@ Most of them come from measuring how macOS Notification Center behaves.
 | [0006](0006-swiftpm-without-xcode-project.md) | Build with SwiftPM only, no Xcode project | Accepted |
 | [0007](0007-lab-tools-only-in-debug-builds.md) | Development tools only in debug builds | Accepted |
 | [0008](0008-self-signed-release-certificate.md) | Sign releases with a self-signed certificate kept in CI secrets | Accepted |
+| [0009](0009-separate-bundle-ids-for-release-and-dev.md) | Separate bundle identifiers for releases and development builds | Accepted |
 
 ## Writing a new ADR
 
