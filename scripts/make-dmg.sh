@@ -25,5 +25,5 @@ if [ -n "$IDENTITY" ]; then
     codesign --force --sign "$IDENTITY" "$DMG"
 fi
 
-shasum -a 256 "$DMG" | tee "$DMG.sha256"
+(cd build && shasum -a 256 "$(basename "$DMG")" | tee "$(basename "$DMG").sha256")
 echo "Done: $DMG"
