@@ -16,9 +16,12 @@ import Testing
 @Suite struct ModePolicyTests {
     func policy(
         manual: NotchMode = .normal, call: NotchMode = .silent, auto: Bool = true,
-        manualCall: Bool = false, detected: Bool = false
+        manualCall: Bool = false, detected: Bool = false,
+        sharing: NotchMode = .privacy, autoSharing: Bool = true, sharingDetected: Bool = false
     ) -> ModePolicy {
-        ModePolicy(manualMode: manual, callMode: call, autoDetectCalls: auto, manualInCall: manualCall, detectedCall: detected)
+        ModePolicy(
+            manualMode: manual, callMode: call, autoDetectCalls: auto, manualInCall: manualCall, detectedCall: detected,
+            sharingMode: sharing, autoDetectSharing: autoSharing, detectedSharing: sharingDetected)
     }
 
     @Test func noCallUsesManualMode() {
@@ -34,6 +37,26 @@ import Testing
     @Test func detectedCallIgnoredWhenAutoDetectIsOff() {
         #expect(!policy(auto: false, detected: true).inCall)
         #expect(policy(auto: false, manualCall: true).inCall)
+    }
+
+    @Test func sharingUsesTheMoreRestrictiveMode() {
+        #expect(policy(sharingDetected: true).effectiveMode == .privacy)
+        #expect(policy(manual: .paused, sharingDetected: true).effectiveMode == .paused)
+        // sharing is stricter than the call mode, whatever order they are applied in
+        #expect(policy(call: .silent, detected: true, sharing: .privacy, sharingDetected: true).effectiveMode == .privacy)
+        #expect(policy(call: .paused, detected: true, sharing: .silent, sharingDetected: true).effectiveMode == .paused)
+    }
+
+    @Test func sharingIsIndependentOfCalls() {
+        #expect(policy(sharingDetected: true).sharingScreen)
+        #expect(!policy(sharingDetected: true).inCall)
+        #expect(!policy(sharingDetected: true).drops(.muteInCalls))
+        #expect(!policy(detected: true).sharingScreen)
+    }
+
+    @Test func detectedSharingIgnoredWhenAutoDetectIsOff() {
+        #expect(!policy(autoSharing: false, sharingDetected: true).sharingScreen)
+        #expect(policy(autoSharing: false, sharingDetected: true).effectiveMode == .normal)
     }
 
     @Test func rules() {

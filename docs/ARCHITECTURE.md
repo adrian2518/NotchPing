@@ -69,4 +69,4 @@ dedicated thread with its own run loop.
 
 Idle cost is dominated by timers, so every timer has tolerance and slows down when nothing happens: banner
 fallback poll 1.5 s, database 2.5 s (skipped when the file did not change), mouse hover 5 Hz far from the notch
-and 30 Hz near it, call detector 2 s.
+and 30 Hz near it, call detector 2 s, screen share detector 1 s (one WindowServer query, no capture).

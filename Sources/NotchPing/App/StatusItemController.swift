@@ -69,28 +69,28 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         let model = coordinator.model
         let settings = coordinator.settings
 
-        var status = String(localized: "Mode: \(model.effectiveMode.label)")
+        // modes inline under a header, like the system menu extras: one click, and no "Mode" line repeated above
+        menu.addItem(.sectionHeader(title: String(localized: "Mode")))
+        for mode in NotchMode.allCases {
+            menu.addItem(ClosureMenuItem(mode.label, checked: settings.manualMode == mode) { settings.manualMode = mode })
+        }
+
+        // only when auto mute overrides the chosen mode: say what applies and why
+        var reasons: [String] = []
+        if model.sharingScreen { reasons.append(model.screenShare.statusLabel) }
         if model.inCall {
             let apps = model.callApps.isEmpty ? "" : " (\(model.callApps.joined(separator: ", ")))"
-            status += " · " + String(localized: "in a call") + apps
+            reasons.append(String(localized: "in a call") + apps)
         }
-        menu.addItem(ClosureMenuItem(status, enabled: false))
+        let overridden = model.effectiveMode != settings.manualMode
+        if overridden || coordinator.permissionsMissing { menu.addItem(.separator()) }
+        if overridden {
+            let now = String(localized: "Now: \(model.effectiveMode.label)")
+            menu.addItem(ClosureMenuItem(([now] + reasons).joined(separator: " · "), enabled: false))
+        }
         if coordinator.permissionsMissing {
             menu.addItem(ClosureMenuItem(String(localized: "⚠︎ Missing permissions (see Settings → Permissions)"), enabled: false))
         }
-        menu.addItem(.separator())
-
-        let modes = NSMenu()
-        for mode in NotchMode.allCases {
-            modes.addItem(ClosureMenuItem(mode.label, checked: settings.manualMode == mode) { settings.manualMode = mode })
-        }
-        let modeItem = NSMenuItem(title: String(localized: "Mode"), action: nil, keyEquivalent: "")
-        modeItem.submenu = modes
-        menu.addItem(modeItem)
-        menu.addItem(ClosureMenuItem(String(localized: "I'm in a call"), checked: settings.manualInCall) { settings.manualInCall.toggle() })
-        menu.addItem(.separator())
-        menu.addItem(ClosureMenuItem(String(localized: "Send test notification")) { [weak self] in self?.coordinator.sendTest() })
-        menu.addItem(ClosureMenuItem(String(localized: "Clear all"), enabled: !model.items.isEmpty) { model.clearAll() })
         menu.addItem(.separator())
         let prefs = ClosureMenuItem(String(localized: "Settings…")) { [weak self] in self?.coordinator.showSettings() }
         prefs.keyEquivalent = ","

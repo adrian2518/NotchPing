@@ -17,8 +17,12 @@ buttons — including **quick reply** for apps like WhatsApp and Telegram.
 
 - **Instant**: reads the native banner as soon as macOS shows it (~0.3 s) and hides it, so you see it once.
 - **Native buttons and quick reply**: Reply, Mark as read, Snooze… right from the notch.
-- **Modes**: Normal, No popup, Private (text hidden until clicked) and Paused, plus a separate mode for calls.
-- **Call aware**: detects when an app is using the microphone or camera and applies the call mode.
+- **Modes**: Normal, No popup, Private (text hidden until clicked) and Paused, plus separate modes for calls and
+  for screen sharing.
+- **Call aware** (optional, off by default): detects when an app is using the microphone or camera and applies
+  the call mode.
+- **Screen sharing aware**: while your screen is shared, recorded or mirrored (Teams, Meet, Zoom, QuickTime…),
+  applies the sharing mode (Private by default), at the same moment macOS hides its own notifications.
 - **Per-app rules**: mute an app always, or only during calls.
 - **Light**: ~0.5–1% of one core when idle, ~50 MB of memory.
 - **Scriptable**: send your own notifications from scripts with the `notch` CLI or a local HTTP API.
