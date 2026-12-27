@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="${NOTCHPING_VERSION:-0.1.2}"
+VERSION="${NOTCHPING_VERSION:-0.2.0}"
 BUILD="${NOTCHPING_BUILD:-1}"
 # local builds are "dev" builds with their own identity, so they never clash with an installed release (ADR 0009)
 BUNDLE_ID="${NOTCHPING_BUNDLE_ID:-io.github.adrian2518.notchping.dev}"
