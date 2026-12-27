@@ -33,6 +33,10 @@ final class NotchModel: ObservableObject {
     /// What the detector says (mic/camera in use).
     @Published var detectedCall = false
     @Published var callApps: [String] = []
+    /// What the screen share detector says.
+    @Published var screenShare: ScreenShareDetector.Reading = .none {
+        didSet { if oldValue == .none, sharingScreen { hideForSharing() } }
+    }
 
     let settings: Settings
     private var settingsObserver: AnyCancellable?
@@ -129,13 +133,23 @@ final class NotchModel: ObservableObject {
 
     // MARK: Effective mode
 
-    var policy: ModePolicy { settings.policy(detectedCall: detectedCall) }
+    var policy: ModePolicy { settings.policy(detectedCall: detectedCall, detectedSharing: screenShare != .none) }
     var inCall: Bool { policy.inCall }
+    var sharingScreen: Bool { policy.sharingScreen }
     var effectiveMode: NotchMode { policy.effectiveMode }
 
     var privacyActive: Bool { effectiveMode == .privacy }
 
     func isHidden(_ item: NotchItem) -> Bool { privacyActive && !revealed.contains(item.id) }
+
+    /// The screen just became visible to others: what is on it now was meant for the user only.
+    private func hideForSharing() {
+        revealed.removeAll()
+        if state == .peek {
+            peekTask?.cancel()
+            state = .idle
+        }
+    }
 
     // MARK: Actions
 

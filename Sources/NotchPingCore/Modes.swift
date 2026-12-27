@@ -11,7 +11,7 @@ public enum NotchMode: String, CaseIterable, Comparable, Sendable {
     /// Stored silently: no popup, no counter.
     case paused
 
-    /// How restrictive the mode is; during a call the most restrictive of (manual, call) wins.
+    /// How restrictive the mode is; during a call or a screen share the most restrictive mode in effect wins.
     public var rank: Int {
         switch self {
         case .normal: return 0
@@ -31,26 +31,43 @@ public enum AppRule: String, CaseIterable, Sendable {
     case muteAlways
 }
 
-/// Pure decision logic for modes, calls and per-app rules.
+/// Pure decision logic for modes, calls, screen sharing and per-app rules.
 public struct ModePolicy: Equatable, Sendable {
     public var manualMode: NotchMode
     public var callMode: NotchMode
     public var autoDetectCalls: Bool
     public var manualInCall: Bool
     public var detectedCall: Bool
+    /// Mode while the screen is being shared or mirrored (others can see the notch).
+    public var sharingMode: NotchMode
+    public var autoDetectSharing: Bool
+    public var detectedSharing: Bool
 
-    public init(manualMode: NotchMode, callMode: NotchMode, autoDetectCalls: Bool, manualInCall: Bool, detectedCall: Bool) {
+    public init(
+        manualMode: NotchMode, callMode: NotchMode, autoDetectCalls: Bool, manualInCall: Bool, detectedCall: Bool,
+        sharingMode: NotchMode = .privacy, autoDetectSharing: Bool = true, detectedSharing: Bool = false
+    ) {
         self.manualMode = manualMode
         self.callMode = callMode
         self.autoDetectCalls = autoDetectCalls
         self.manualInCall = manualInCall
         self.detectedCall = detectedCall
+        self.sharingMode = sharingMode
+        self.autoDetectSharing = autoDetectSharing
+        self.detectedSharing = detectedSharing
     }
 
     public var inCall: Bool { manualInCall || (autoDetectCalls && detectedCall) }
 
-    /// The mode in effect: during a call, the more restrictive of the manual and call modes.
-    public var effectiveMode: NotchMode { inCall ? max(manualMode, callMode) : manualMode }
+    public var sharingScreen: Bool { autoDetectSharing && detectedSharing }
+
+    /// The mode in effect: the most restrictive of the manual mode and the modes of the active situations.
+    public var effectiveMode: NotchMode {
+        var mode = manualMode
+        if inCall { mode = max(mode, callMode) }
+        if sharingScreen { mode = max(mode, sharingMode) }
+        return mode
+    }
 
     /// Whether a notification with this rule is dropped right now.
     public func drops(_ rule: AppRule) -> Bool {

@@ -178,6 +178,26 @@
         }
       }
     },
+    "Auto mute": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silencio automático"
+          }
+        }
+      }
+    },
+    "Build": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilación"
+          }
+        }
+      }
+    },
     "Build finished": {
       "localizations": {
         "es": {
@@ -308,6 +328,26 @@
         }
       }
     },
+    "Detect screen sharing automatically": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detectar automáticamente al compartir pantalla"
+          }
+        }
+      }
+    },
+    "Development": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desarrollo"
+          }
+        }
+      }
+    },
     "Edit": {
       "localizations": {
         "es": {
@@ -398,16 +438,6 @@
         }
       }
     },
-    "I'm in a call": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estoy en una llamada"
-          }
-        }
-      }
-    },
     "I'm in a call (manual)": {
       "localizations": {
         "es": {
@@ -428,12 +458,22 @@
         }
       }
     },
-    "Icons on the left side": {
+    "Icons on the left side of the notch": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Íconos en la oreja izquierda"
+            "value": "Íconos a la izquierda del notch"
+          }
+        }
+      }
+    },
+    "If several apply at once, the most restrictive mode wins.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si se cumplen varias a la vez, gana el modo más restrictivo."
           }
         }
       }
@@ -541,6 +581,16 @@
         }
       }
     },
+    "Mirroring the screen": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicando la pantalla"
+          }
+        }
+      }
+    },
     "Missing": {
       "localizations": {
         "es": {
@@ -571,12 +621,12 @@
         }
       }
     },
-    "Mode: %@": {
+    "Mode while sharing": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modo: %@"
+            "value": "Modo al compartir pantalla"
           }
         }
       }
@@ -651,12 +701,12 @@
         }
       }
     },
-    "Notch": {
+    "Not sharing": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notch"
+            "value": "Sin compartir"
           }
         }
       }
@@ -710,6 +760,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ahora"
+          }
+        }
+      }
+    },
+    "Now: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora: %@"
           }
         }
       }
@@ -854,12 +914,32 @@
         }
       }
     },
+    "Right now “%@” applies (see Auto mute).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora se aplica “%@” (ver Silencio automático)."
+          }
+        }
+      }
+    },
     "Save history to disk": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Guardar historial en disco"
+          }
+        }
+      }
+    },
+    "Screen sharing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir pantalla"
           }
         }
       }
@@ -930,6 +1010,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Configuración…"
+          }
+        }
+      }
+    },
+    "Sharing the screen": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartiendo la pantalla"
           }
         }
       }
@@ -1054,6 +1144,16 @@
         }
       }
     },
+    "Unbundled build": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compilación sin empaquetar"
+          }
+        }
+      }
+    },
     "Undo": {
       "localizations": {
         "es": {
@@ -1074,6 +1174,16 @@
         }
       }
     },
+    "Version": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión"
+          }
+        }
+      }
+    },
     "WhatsApp, Telegram, Messages and other apps with replies": {
       "localizations": {
         "es": {
@@ -1090,6 +1200,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cuando NotchPing muestra un aviso, el banner de macOS no aparece. Necesita el permiso de Accesibilidad."
+          }
+        }
+      }
+    },
+    "When others can see your screen (sharing it in Teams, Meet, Zoom…, recording it or mirroring it), the same moment macOS hides its own notifications.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando otros pueden ver tu pantalla (al compartirla en Teams, Meet, Zoom…, grabarla o duplicarla), en el mismo momento en que macOS oculta sus propias notificaciones."
           }
         }
       }
@@ -1164,6 +1284,26 @@
         }
       }
     },
+    "macOS banners": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Banners de macOS"
+          }
+        }
+      }
+    },
+    "mirroring the screen": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "duplicando pantalla"
+          }
+        }
+      }
+    },
     "now": {
       "localizations": {
         "es": {
@@ -1174,12 +1314,32 @@
         }
       }
     },
+    "sharing the screen": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "compartiendo pantalla"
+          }
+        }
+      }
+    },
     "“Mute” drops that app's notifications (always, or only during calls).": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "“Silenciar” descarta los avisos de esa app (siempre, o solo durante llamadas)."
+          }
+        }
+      }
+    },
+    "“Mute” drops that app's notifications (always, or only during calls). “During calls” needs a call: detected (Auto mute) or marked by hand.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Silenciar” descarta las notificaciones de esa app (siempre, o solo en llamadas). “En llamadas” necesita una llamada: detectada (Silencio automático) o marcada a mano."
           }
         }
       }

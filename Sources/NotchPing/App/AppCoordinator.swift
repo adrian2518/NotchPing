@@ -23,6 +23,7 @@ final class AppCoordinator {
     private let database = SystemNotificationSource()
     private var server: LocalServer?
     private let callDetector = CallDetector()
+    private let screenShareDetector = ScreenShareDetector()
     private var window: NotchWindowController?
     private var settingsWindow: SettingsWindowController?
     private var dedupe = DedupeTracker()
@@ -53,6 +54,8 @@ final class AppCoordinator {
             self?.model.callApps = apps
         }
         callDetector.start()
+        screenShareDetector.onChange = { [weak self] reading in self?.model.screenShare = reading }
+        screenShareDetector.start()
         observeSettings()
     }
 
@@ -171,6 +174,8 @@ final class AppCoordinator {
             "mode": model.effectiveMode.rawValue,
             "inCall": model.inCall,
             "callApps": model.callApps,
+            "sharingScreen": model.sharingScreen,
+            "screenShare": model.screenShare.rawValue,
             "state": "\(model.state)",
             "items": model.items.count,
             "unread": model.unreadCount,

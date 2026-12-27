@@ -97,16 +97,17 @@ final class SettingsWindowController {
 
 // MARK: - View
 
+/// Panes in the order a user looks for things: the app itself, how notifications look, when they go quiet by
+/// themselves, exceptions per app, then permissions and information.
 enum SettingsPane: String, CaseIterable, Identifiable {
-    case general, notifications, notch, calls, apps, permissions, about
+    case general, notifications, muting, apps, permissions, about
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .general: return String(localized: "General")
         case .notifications: return String(localized: "Notifications")
-        case .notch: return String(localized: "Notch")
-        case .calls: return String(localized: "Calls")
+        case .muting: return String(localized: "Auto mute")
         case .apps: return String(localized: "Apps")
         case .permissions: return String(localized: "Permissions")
         case .about: return String(localized: "About")
@@ -117,8 +118,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         switch self {
         case .general: return "gearshape"
         case .notifications: return "bell.badge"
-        case .notch: return "rectangle.topthird.inset.filled"
-        case .calls: return "phone"
+        case .muting: return "bell.slash"
         case .apps: return "square.grid.2x2"
         case .permissions: return "lock.shield"
         case .about: return "info.circle"
@@ -129,8 +129,7 @@ enum SettingsPane: String, CaseIterable, Identifiable {
         switch self {
         case .general: return .gray
         case .notifications: return .red
-        case .notch: return .indigo
-        case .calls: return .green
+        case .muting: return .purple
         case .apps: return .blue
         case .permissions: return .orange
         case .about: return .secondary
@@ -171,9 +170,8 @@ struct SettingsView: View {
             Group {
                 switch section ?? .general {
                 case .general: GeneralPane(settings: settings, model: model, controls: controls)
-                case .notifications: NotificationsPane(settings: settings)
-                case .notch: NotchPane(settings: settings)
-                case .calls: CallsPane(settings: settings, model: model)
+                case .notifications: NotificationsPane(settings: settings, model: model, controls: controls)
+                case .muting: MutingPane(settings: settings, model: model)
                 case .apps: AppsPane(settings: settings)
                 case .permissions: PermissionsPane(controls: controls)
                 case .about: AboutPane(model: model, controls: controls)
@@ -216,16 +214,6 @@ private struct GeneralPane: View {
 
     var body: some View {
         Form {
-            Section {
-                ModePicker(title: "Mode", mode: $settings.manualMode)
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-            } header: {
-                Text("Mode")
-            } footer: {
-                Text(settings.manualMode.explanation).foregroundStyle(.secondary)
-            }
-
             Section("Startup") {
                 Toggle(
                     "Open at login",
@@ -260,6 +248,11 @@ private struct GeneralPane: View {
 
             Section {
                 Toggle("Save history to disk", isOn: $settings.saveHistory)
+                HStack {
+                    Spacer()
+                    Button("Clear all", role: .destructive, action: controls.clearAll)
+                        .disabled(model.items.isEmpty)
+                }
             } header: {
                 Text("History")
             } footer: {
@@ -267,13 +260,7 @@ private struct GeneralPane: View {
                     .foregroundStyle(.secondary)
             }
 
-            Section("Actions") {
-                HStack {
-                    Button("Send test notification", action: controls.sendTest)
-                    Spacer()
-                    Button("Clear all", role: .destructive, action: controls.clearAll)
-                        .disabled(model.items.isEmpty)
-                }
+            Section {
                 HStack {
                     Spacer()
                     Button("Quit NotchPing") { NSApp.terminate(nil) }
@@ -283,13 +270,53 @@ private struct GeneralPane: View {
     }
 }
 
+/// How notifications show up: the mode, the notch itself and the native banner.
 private struct NotificationsPane: View {
     @ObservedObject var settings: Settings
+    @ObservedObject var model: NotchModel
+    @ObservedObject var controls: SettingsControls
 
     var body: some View {
         Form {
             Section {
+                ModePicker(title: "Mode", mode: $settings.manualMode)
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                HStack {
+                    Spacer()
+                    Button("Send test notification", action: controls.sendTest)
+                }
+            } header: {
+                Text("Mode")
+            } footer: {
+                Text(
+                    model.effectiveMode == settings.manualMode
+                        ? settings.manualMode.explanation
+                        : settings.manualMode.explanation + "\n"
+                            + String(localized: "Right now “\(model.effectiveMode.label)” applies (see Auto mute).")
+                )
+                .foregroundStyle(.secondary)
+            }
+
+            Section {
+                Toggle("Show app icons", isOn: $settings.showAppIcons)
+                Toggle("Keep them after opening the notch", isOn: $settings.keepAppIcons)
+                    .disabled(!settings.showAppIcons)
+            } header: {
+                Text("Icons on the left side of the notch")
+            } footer: {
+                Text(
+                    settings.keepAppIcons
+                        ? String(localized: "Shows the icons of every app in the list, even if already seen. Seen ones are dimmed.")
+                        : String(localized: "Shows the icons of apps with unread notifications; they go away when you open the notch.")
+                )
+                .foregroundStyle(.secondary)
+            }
+
+            Section {
                 Toggle("Hide native banners", isOn: $settings.hideNativeBanners)
+            } header: {
+                Text("macOS banners")
             } footer: {
                 Text("When NotchPing shows a notification, the macOS banner does not appear. Needs the Accessibility permission.")
                     .foregroundStyle(.secondary)
@@ -314,35 +341,40 @@ private struct NotificationsPane: View {
     }
 }
 
-private struct NotchPane: View {
-    @ObservedObject var settings: Settings
-
-    var body: some View {
-        Form {
-            Section {
-                Toggle("Show app icons", isOn: $settings.showAppIcons)
-                Toggle("Keep them after opening the notch", isOn: $settings.keepAppIcons)
-                    .disabled(!settings.showAppIcons)
-            } header: {
-                Text("Icons on the left side")
-            } footer: {
-                Text(
-                    settings.keepAppIcons
-                        ? String(localized: "Shows the icons of every app in the list, even if already seen. Seen ones are dimmed.")
-                        : String(localized: "Shows the icons of apps with unread notifications; they go away when you open the notch.")
-                )
-                .foregroundStyle(.secondary)
-            }
-        }
-    }
-}
-
-private struct CallsPane: View {
+/// Situations that switch the mode by themselves. Screen sharing comes first: it is the one where others read the
+/// notch (ADR 0011).
+private struct MutingPane: View {
     @ObservedObject var settings: Settings
     @ObservedObject var model: NotchModel
 
     var body: some View {
         Form {
+            Section {
+                LabeledContent("Now") {
+                    switch model.screenShare {
+                    case .sharing:
+                        Label("Sharing the screen", systemImage: "rectangle.inset.filled.on.rectangle").foregroundStyle(.purple)
+                    case .mirroring:
+                        Label("Mirroring the screen", systemImage: "rectangle.on.rectangle").foregroundStyle(.purple)
+                    case .none:
+                        Text("Not sharing").foregroundStyle(.secondary)
+                    }
+                }
+                Toggle("Detect screen sharing automatically", isOn: $settings.autoDetectSharing)
+                ModePicker(title: "Mode while sharing", mode: $settings.sharingMode)
+                    .disabled(!settings.autoDetectSharing)
+            } header: {
+                Text("Screen sharing")
+            } footer: {
+                Text(
+                    String(
+                        localized:
+                            "When others can see your screen (sharing it in Teams, Meet, Zoom…, recording it or mirroring it), the same moment macOS hides its own notifications."
+                    ) + "\n" + settings.sharingMode.explanation
+                )
+                .foregroundStyle(.secondary)
+            }
+
             Section {
                 LabeledContent("Now") {
                     if model.inCall {
@@ -357,20 +389,24 @@ private struct CallsPane: View {
                         Text("No call").foregroundStyle(.secondary)
                     }
                 }
-            }
-
-            Section {
                 Toggle("Detect calls automatically", isOn: $settings.autoDetectCalls)
                 Toggle("I'm in a call (manual)", isOn: $settings.manualInCall)
+                ModePicker(title: "Mode during calls", mode: $settings.callMode)
+                    .disabled(!settings.autoDetectCalls && !settings.manualInCall)
+            } header: {
+                Text("Calls")
             } footer: {
-                Text("A call is when an app is using the microphone or the camera (Teams, Zoom, Meet, FaceTime…).")
-                    .foregroundStyle(.secondary)
+                Text(
+                    String(localized: "A call is when an app is using the microphone or the camera (Teams, Zoom, Meet, FaceTime…).")
+                        + "\n" + settings.callMode.explanation
+                )
+                .foregroundStyle(.secondary)
             }
 
             Section {
-                ModePicker(title: "Mode during calls", mode: $settings.callMode)
-            } footer: {
-                Text(settings.callMode.explanation).foregroundStyle(.secondary)
+                Text("If several apply at once, the most restrictive mode wins.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -409,8 +445,10 @@ private struct AppsPane: View {
             } header: {
                 Text("Per-app rules")
             } footer: {
-                Text("“Mute” drops that app's notifications (always, or only during calls).")
-                    .foregroundStyle(.secondary)
+                Text(
+                    "“Mute” drops that app's notifications (always, or only during calls). “During calls” needs a call: detected (Auto mute) or marked by hand."
+                )
+                .foregroundStyle(.secondary)
             }
 
             Section("Add app") {
@@ -508,6 +546,21 @@ private struct AboutPane: View {
     @ObservedObject var model: NotchModel
     @ObservedObject var controls: SettingsControls
 
+    private var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String
+        let build = info?["CFBundleVersion"] as? String
+        guard let short else { return String(localized: "Unbundled build") }
+        return build.map { "\(short) (\($0))" } ?? short
+    }
+
+    private var situation: String {
+        var parts: [String] = []
+        if model.sharingScreen { parts.append(model.screenShare.statusLabel) }
+        if model.inCall { parts.append(String(localized: "in a call")) }
+        return parts.isEmpty ? model.effectiveMode.label : "\(model.effectiveMode.label) · \(parts.joined(separator: ", "))"
+    }
+
     var body: some View {
         Form {
             Section {
@@ -520,16 +573,22 @@ private struct AboutPane: View {
                     }
                 }
                 .padding(.vertical, 4)
+                LabeledContent("Version") {
+                    Text(verbatim: version).textSelection(.enabled)
+                }
+                if AppIdentity.current == AppIdentity.development {
+                    LabeledContent("Build", value: String(localized: "Development"))
+                }
+            }
+            Section("Status") {
+                LabeledContent("Effective mode", value: situation)
+                LabeledContent("Notifications in the list", value: "\(model.items.count)")
             }
             Section("Local server") {
                 LabeledContent("Address", value: "127.0.0.1:\(NotchPingConfig.port)")
                 LabeledContent("Send a notification") {
                     Text(verbatim: "notch \"Title\" \"Body\"").font(.system(.body, design: .monospaced)).textSelection(.enabled)
                 }
-            }
-            Section("Status") {
-                LabeledContent("Notifications in the list", value: "\(model.items.count)")
-                LabeledContent("Effective mode", value: model.effectiveMode.label)
             }
         }
     }

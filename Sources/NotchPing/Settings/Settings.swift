@@ -32,6 +32,9 @@ final class Settings: ObservableObject {
     /// Mode applied while a call lasts.
     @Published var callMode: NotchMode { didSet { defaults.set(callMode.rawValue, forKey: "callMode") } }
     @Published var autoDetectCalls: Bool { didSet { defaults.set(autoDetectCalls, forKey: "autoDetectCalls") } }
+    /// Mode applied while the screen is shared or mirrored.
+    @Published var sharingMode: NotchMode { didSet { defaults.set(sharingMode.rawValue, forKey: "sharingMode") } }
+    @Published var autoDetectSharing: Bool { didSet { defaults.set(autoDetectSharing, forKey: "autoDetectSharing") } }
     /// Closes the native macOS banner once NotchPing shows it (needs Accessibility).
     @Published var hideNativeBanners: Bool { didSet { defaults.set(hideNativeBanners, forKey: "hideNativeBanners") } }
     /// Saves recent notifications to disk so they survive restarts.
@@ -57,7 +60,7 @@ final class Settings: ObservableObject {
 
     /// Every persisted key, for the migration from the legacy bundle identifier.
     static let persistedKeys = [
-        "manualMode", "callMode", "autoDetectCalls", "hideNativeBanners", "saveHistory", "showAppIcons",
+        "manualMode", "callMode", "autoDetectCalls", "sharingMode", "autoDetectSharing", "hideNativeBanners", "saveHistory", "showAppIcons",
         "keepAppIcons", "showMenuBarIcon", "showInDock", "rules", "knownApps",
     ]
 
@@ -70,7 +73,10 @@ final class Settings: ObservableObject {
         }
         manualMode = NotchMode(rawValue: defaults.string(forKey: "manualMode") ?? "") ?? .normal
         callMode = NotchMode(rawValue: defaults.string(forKey: "callMode") ?? "") ?? .silent
-        autoDetectCalls = defaults.object(forKey: "autoDetectCalls") as? Bool ?? true
+        // off by default: a call alone does not expose the notch, sharing does (ADR 0011)
+        autoDetectCalls = defaults.object(forKey: "autoDetectCalls") as? Bool ?? false
+        sharingMode = NotchMode(rawValue: defaults.string(forKey: "sharingMode") ?? "") ?? .privacy
+        autoDetectSharing = defaults.object(forKey: "autoDetectSharing") as? Bool ?? true
         hideNativeBanners = defaults.object(forKey: "hideNativeBanners") as? Bool ?? true
         saveHistory = defaults.object(forKey: "saveHistory") as? Bool ?? true
         showAppIcons = defaults.object(forKey: "showAppIcons") as? Bool ?? true
@@ -98,11 +104,12 @@ final class Settings: ObservableObject {
         rules = book.rules
     }
 
-    /// Mode/call state for a given detector reading.
-    func policy(detectedCall: Bool) -> ModePolicy {
+    /// Mode/call/sharing state for the given detector readings.
+    func policy(detectedCall: Bool, detectedSharing: Bool) -> ModePolicy {
         ModePolicy(
             manualMode: manualMode, callMode: callMode, autoDetectCalls: autoDetectCalls,
-            manualInCall: manualInCall, detectedCall: detectedCall)
+            manualInCall: manualInCall, detectedCall: detectedCall,
+            sharingMode: sharingMode, autoDetectSharing: autoDetectSharing, detectedSharing: detectedSharing)
     }
 
     func learn(id: String, name: String) {
