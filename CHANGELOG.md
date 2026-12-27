@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — Unreleased
+## 0.2.0 — 2026-12-26
 
 - Screen sharing aware: while the screen is shared, recorded or mirrored (Teams, Meet, Zoom, QuickTime…),
   notifications switch to the sharing mode (Private by default), at the same moment macOS hides its own banners.

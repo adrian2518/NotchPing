@@ -1,6 +1,6 @@
 # 0011. Detect screen sharing with the same signals as Notification Center
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-26
 
 ## Context
@@ -20,9 +20,14 @@ Inspecting the binaries on macOS 27.3.1:
 - the preference behind the setting is `dndMirrored` (`NotificationPreferences.DNDPrefs`).
 
 `SLSIsScreenWatcherPresent()` (the SkyLight name of the same call) returns `false` when nothing captures the
-screen and turns `true` while QuickTime Player records it (measured on macOS 27.3.1: NotchPing switched to Private
-and back). **Pending measurement:** sharing the whole screen, one window and one browser tab in Teams and Google
-Meet, and how it lines up with Notification Center's log line.
+screen. Measured on macOS 27.3.1, it turns `true`, and NotchPing switches to Private and back, while:
+
+- QuickTime Player records the screen;
+- the screen is shared in a Microsoft Teams call;
+- the screen is shared in Google Meet, from the browser.
+
+Sharing a single window or browser tab was not recorded separately: if it also sets the flag, NotchPing mutes
+when the notch is not actually visible, which errs on the private side.
 
 ## Decision
 
