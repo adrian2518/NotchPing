@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Opening or answering a notification from WhatsApp, Telegram, Messages or Signal now clears every
+  notification from the same chat. A private chat and a group stay apart.
+
 ## 0.2.0 — 2026-12-26
 
 - Screen sharing aware: while the screen is shared, recorded or mirrored (Teams, Meet, Zoom, QuickTime…),

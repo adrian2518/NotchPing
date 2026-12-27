@@ -25,6 +25,8 @@ struct NotchItem: Identifiable, Equatable {
     var actions: [String] = []
     var canReply = false
 
+    var conversation: Conversation { Conversation(title: title, app: app, bundleID: bundleID) }
+
     /// Is there anything to act on? (the row reserves space for the button bar)
     var hasActionBar: Bool { canReply || !actions.isEmpty }
 

@@ -290,12 +290,15 @@ final class NotchModel: ObservableObject {
         else { return }
         replyStatus = .sending
         eventLog.note("reply-send")
+        let sent = Date()
         Task {
             do throws(ReplyError) {
                 try await actions.reply(bannerID: b, text: text)
                 guard replyingID == id else { return }
                 cancelReply()
-                items.removeAll { $0.id == id }  // answered: out of the list
+                // answered: the chat is out of the list, except what arrived while sending (not seen yet).
+                // The banner just used is left to close by itself.
+                clearConversation(of: id, upTo: sent, keepingBanner: b)
             } catch {
                 guard replyingID == id else { return }
                 replyStatus = .failed(error.message)
@@ -303,7 +306,23 @@ final class NotchModel: ObservableObject {
         }
     }
 
-    /// Click on a notification (as with native ones): opens the source app and dismisses it.
+    /// Removes the notification and the others from its chat, closing the banners nothing else uses.
+    private func clearConversation(of id: UUID, upTo cutoff: Date = .distantFuture, keepingBanner: String? = nil) {
+        guard let chat = items.first(where: { $0.id == id })?.conversation else { return }
+        let cleared = items.filter { $0.id == id || ($0.date <= cutoff && $0.conversation.matches(chat)) }
+        let ids = Set(cleared.map(\.id))
+        var banners = Set(cleared.compactMap(\.bannerID))
+        banners.subtract(items.filter { !ids.contains($0.id) }.compactMap(\.bannerID))
+        if let keepingBanner { banners.remove(keepingBanner) }
+
+        if let replyingID, ids.contains(replyingID) { cancelReply() }
+        items.removeAll { ids.contains($0.id) }
+        revealed.subtract(ids)
+        eventLog.note("chat-cleared \(ids.count)")
+        for b in banners { nativeActions?.release(bannerID: b) }
+    }
+
+    /// Click on a notification (as with native ones): opens the source app and clears that chat.
     /// In private mode, the first click only reveals the content.
     func activate(_ id: UUID) {
         guard let item = items.first(where: { $0.id == id }) else { return }
@@ -312,7 +331,7 @@ final class NotchModel: ObservableObject {
             return
         }
         Self.openSourceApp(of: item)
-        dismiss(id)
+        clearConversation(of: id)
         peekTask?.cancel()
         hoverTask?.cancel()
         suppressExpand = true
