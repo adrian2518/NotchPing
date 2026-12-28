@@ -68,7 +68,8 @@ See [SECURITY.md](SECURITY.md) for details, including the optional on-disk histo
 
 ## Using it
 
-- **Hover** the notch to open the list. Click a notification to open its app.
+- **Hover** the notch to open the list. Click a notification to open its app; in WhatsApp,
+  Telegram, Messages and Signal that clears every notification from the same chat, and so does replying.
 - **Settings**: from the menu bar icon, or open NotchPing again from Applications or Spotlight
   (handy if you hide the menu bar icon).
 - **Quick reply**: when a notification has Reply, type in the notch and press Return. Buttons are available

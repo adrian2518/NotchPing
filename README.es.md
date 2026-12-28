@@ -62,7 +62,8 @@ Los detalles, incluido el historial opcional en disco, están en [SECURITY.md](S
 
 ## Uso
 
-- **Pasá el mouse** por el notch para abrir la lista. Tocá un aviso para abrir su app.
+- **Pasá el mouse** por el notch para abrir la lista. Tocá un aviso para abrir su app; en WhatsApp,
+  Telegram, Mensajes y Signal eso borra todos los avisos del mismo chat, y responder también.
 - **Configuración**: desde el ícono de la barra de menús, o abriendo NotchPing de nuevo desde Aplicaciones o
   Spotlight (útil si ocultaste el ícono).
 - **Respuesta rápida**: si el aviso tiene Responder, escribí en el notch y apretá Enter. Los botones duran
