@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2026-12-27
+
+First public release since 0.1.2: it also brings everything listed under 0.2.0, which was never published.
 
 - Opening or answering a notification from WhatsApp, Telegram, Messages or Signal now clears every
   notification from the same chat. A private chat and a group stay apart.
